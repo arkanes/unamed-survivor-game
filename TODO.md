@@ -1,0 +1,3 @@
+- Replace the hand-coded animation work we copied from Impatient Programmer with https://github.com/merwaaan/bevy_spritesheet_animation
+- Read about the best way to model our overall game state
+- Bevy has scenes, are they applicable to 2D? We want to have some kind of level concepts
