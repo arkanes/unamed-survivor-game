@@ -8,14 +8,7 @@ mod cheese;
 mod sophie;
 mod splash;
 fn setup_camera(mut commands: Commands) {
-    commands.spawn((
-        Camera2d,
-        PixelZoom::FitSize {
-            width: 640,
-            height: 360,
-        },
-        PixelViewport,
-    ));
+    commands.spawn((Camera2d, PixelZoom::Fixed(1), PixelViewport));
 }
 
 // Enum that will be used as a global state for the game
