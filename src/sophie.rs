@@ -107,7 +107,16 @@ pub fn spawn_player(
     mut atlas_layouts: ResMut<Assets<TextureAtlasLayout>>,
 ) {
     let texture = asset_server.load("sophie-spritesheet.png");
+
     let spritesheet = Spritesheet::new(&texture, COLS, ROWS);
+    // TODO once we have the splash screen pre-loading our assets,
+    // switch to with_loaded_image
+    let atlas = spritesheet
+        .with_size_hint(
+            (TILE_SIZE * COLS).try_into().unwrap(),
+            (TILE_SIZE * ROWS).try_into().unwrap(),
+        )
+        .atlas(&mut atlas_layouts);
     let idle_down = animations.add(
         spritesheet
             .create_animation()
@@ -187,20 +196,17 @@ pub fn spawn_player(
     commands.insert_resource(animations);
 
     commands.spawn((
-        spritesheet
-            .with_size_hint(
-                (TILE_SIZE * COLS).try_into().unwrap(),
-                (TILE_SIZE * ROWS).try_into().unwrap(),
-            )
-            .sprite(&mut atlas_layouts),
-        (
-            Transform::from_translation(Vec3::ZERO).with_scale(Vec3 {
-                x: 3.0,
-                y: 3.0,
-                z: 1.0,
+        Sprite {
+            image: texture,
+            texture_atlas: Some(atlas),
+            custom_size: Some(Vec2 {
+                x: 64. * 3.,
+                y: 64. * 3.,
             }),
-            Player,
-        ),
+            image_mode: SpriteImageMode::Scale(SpriteScalingMode::FillCenter),
+            ..default()
+        },
+        (Transform::from_translation(Vec3::ZERO), Player),
         SpritesheetAnimation::new(idle_down),
     ));
 }
