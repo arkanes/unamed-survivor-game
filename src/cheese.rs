@@ -22,35 +22,25 @@ fn spawn_cheese(
     time: Res<Time>,
     mut spawn_timer: ResMut<CheeseSpawnTimer>,
     asset_server: Res<AssetServer>,
+    mut gizmos: Gizmos,
+    player: Single<&Transform, With<Player>>,
 ) {
     // Sophie says her favorite cheese is Grana Padano, but this was her second choice
     let texture = asset_server.load("parmigiano_reggiano.png"); // TODO not sure if this is something we can or should load as a resource
 
-    // rectangle (well, square) centered on the origin
-    // A better approach is probably to center it on the player, maybe make it a circle?
-    // if we make it a circle, but with a "safe" circle around the player we can use the
-    // Annulis(ring) shape
-    let rectangle = Rectangle::new(400.0, 400.0);
+    let ring = Annulus::new(64.0, 128.0);
+    let player_loc = Isometry2d::from_translation(player.translation.truncate());
+    gizmos.primitive_2d(&ring, player_loc, Color::linear_rgb(0.0, 1.0, 0.0));
 
     if spawn_timer.tick(time.delta()).just_finished() {
-        let spawn_point = rectangle.sample_interior(&mut rand::rng());
+        let spawn_point = player_loc
+            .transform_point(ring.sample_interior(&mut rand::rng()))
+            // Z axis in 2d is for z-layering. It doesn't matter now because we despawn as soon as they reach Sophie but this would render them on top of her
+            .extend(1.0);
+
         commands.spawn((
             Sprite::from_image(texture),
-            Transform::from_translation(
-                Vec3 {
-                    x: spawn_point.x,
-                    y: spawn_point.y,
-                    // Z axis in 2d is for Z-ordering, this
-                    // should render the cheese on top of the Sophie
-                    z: -1.0,
-                }
-                .rotate_axis(Vec3::Y, 1.5),
-            )
-            .with_scale(Vec3 {
-                x: 1.0,
-                y: 1.0,
-                z: 0.,
-            }),
+            Transform::from_translation(spawn_point),
             CheeseDegradeTimer(Timer::from_seconds(10.0, TimerMode::Once)),
             Cheese { health: 10 },
         ));
@@ -68,7 +58,6 @@ const MOVE_SPEED: f32 = 70.0; // pixels per second
 fn cheese_process(
     mut commands: Commands,
     time: Res<Time>,
-    mut game_state: ResMut<NextState<GameState>>,
     player: Single<(&Transform, &Sprite), With<Player>>,
     cheese_query: Query<(Entity, &mut Transform, &mut CheeseDegradeTimer), Without<Player>>,
 ) {
@@ -105,7 +94,7 @@ pub struct CheesePlugin;
 impl Plugin for CheesePlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(CheeseSpawnTimer(Timer::from_seconds(
-            4.,
+            0.3,
             TimerMode::Repeating,
         )));
         app.add_systems(
