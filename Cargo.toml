@@ -30,3 +30,4 @@ bevy_ecs_ldtk = "0.16.0"
 rand = "0.10.4"
 getrandom = { version = "0.4", features = ["wasm_js"] }
 bevy_spritesheet_animation = { version = "8.0.1", default-features = false }
+bevy_pixcam = "0.20.1"

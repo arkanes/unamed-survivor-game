@@ -1,12 +1,20 @@
 use bevy::diagnostic::FrameTimeDiagnosticsPlugin;
 use bevy::prelude::*;
+use bevy_pixcam::{PixelCameraPlugin, PixelViewport, PixelZoom};
 use bevy_spritesheet_animation::plugin::SpritesheetAnimationPlugin;
 
 mod cheese;
 mod sophie;
 mod splash;
 fn setup_camera(mut commands: Commands) {
-    commands.spawn(Camera2d);
+    commands.spawn((
+        Camera2d,
+        PixelZoom::FitSize {
+            width: 640,
+            height: 360,
+        },
+        PixelViewport,
+    ));
 }
 
 // Enum that will be used as a global state for the game
@@ -30,6 +38,7 @@ fn main() {
                 })
                 .set(ImagePlugin::default_nearest()),
         )
+        .add_plugins(PixelCameraPlugin)
         .init_state::<GameState>()
         .insert_resource(ClearColor(Color::WHITE))
         .add_plugins(FrameTimeDiagnosticsPlugin::default())
