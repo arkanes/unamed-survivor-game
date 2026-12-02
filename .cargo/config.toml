@@ -1,3 +1,6 @@
 # for Windows
 [target.x86_64-pc-windows-msvc]
 linker = "rust-lld.exe"
+
+[env]
+BEVY_ASSET_PATH = { value = "src/assets", relative = true }

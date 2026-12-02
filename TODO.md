@@ -16,7 +16,6 @@
   - https://bevy-cheatbook.github.io/cookbook/print-framerate.html this is outdated (bevy 0.13)
 - Have the splash screen pre-load assets and `click to continue` instead of the timer
   - https://crates.io/crates/bevy_asset_loader
-- `bevy_embedded_assets` to compile the assets in for a single exe distributable
 - https://github.com/TheBevyFlock/bevy_cli?tab=readme-ov-file See if this is any use, it claims to have some tooling to make building WASM easier
   - https://thebevyflock.github.io/bevy_cli/intro.html
 

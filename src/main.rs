@@ -1,5 +1,6 @@
 use bevy::diagnostic::FrameTimeDiagnosticsPlugin;
 use bevy::prelude::*;
+use bevy_embedded_assets::EmbeddedAssetPlugin;
 use bevy_pixcam::{PixelCameraPlugin, PixelViewport, PixelZoom};
 use bevy_spritesheet_animation::plugin::SpritesheetAnimationPlugin;
 
@@ -30,6 +31,11 @@ enum GameState {
 fn main() {
     App::new()
         // Note that order matters here
+        .add_plugins(EmbeddedAssetPlugin {
+            mode: bevy_embedded_assets::PluginMode::ReplaceAndFallback {
+                path: "assets".to_string(),
+            },
+        })
         .add_plugins(
             DefaultPlugins
                 .set(AssetPlugin {
