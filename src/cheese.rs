@@ -86,6 +86,11 @@ fn cheese_process(
             cheese_transform.translation.x += delta.x;
             cheese_transform.translation.y += delta.y;
 
+            // random walking
+            // They may rotate away from pointing directly at Sophie
+
+            // They may move from 80 to 150% of the normal distance
+
             let cheese_bb = Aabb2d::new(cheese_transform.translation.xy(), Vec2 { x: 8.0, y: 8.0 });
             if cheese_bb.intersects(&player_bb) {
                 commands.trigger(GotCheesed);

@@ -1,10 +1,24 @@
-- Replace the hand-coded animation work we copied from Impatient Programmer with https://github.com/merwaaan/bevy_spritesheet_animation
 - Read about the best way to model our overall game state
-  - Bevy has scenes, are they applicable to 2D? We want to have some kind of level concepts
   - Gamestate concepts:
     - https://github.com/bevyengine/bevy/blob/latest/examples/state/
     - https://github.com/bevyengine/bevy/blob/latest/examples/showcase/game_menu.rs
     - take note of `.init_state::<GameState>()` look into this api
+- Think about rewriting some of our setup as scenes using BSN. Even if we leave the existing stuff alone, the menu almost certainly should be in that
+- Need a better / more generic collision system. Pulling in an entire physics library (avian) just for this seems silly
+  - On the other hand, it might be convenient to be able to do certain physics things
+- If we don't pull in avian, we need to have a Collision component that maintains the bounding box, suports debug rendering, etc
+  - Surely someone has done this
+  - bevy_sepax2d is just collisions without the rest of the physics
+    - But its tied to an old bevy version
+    - https://docs.rs/sepax2d/latest/sepax2d/ is the underlying collision detection mechanism. It's old too but collision stuff is hardly new maybe it's fine
+
+- Get the performance / fps / frametiming / etc stuff set up, because I need to see how many cheeses I can render
+  - https://bevy-cheatbook.github.io/cookbook/print-framerate.html this is outdated (bevy 0.13)
+- Have the splash screen pre-load assets and `click to continue` instead of the timer
+  - https://crates.io/crates/bevy_asset_loader
+- `bevy_embedded_assets` to compile the assets in for a single exe distributable
+- https://github.com/TheBevyFlock/bevy_cli?tab=readme-ov-file See if this is any use, it claims to have some tooling to make building WASM easier
+  - https://thebevyflock.github.io/bevy_cli/intro.html
 
 - Attribution/Credits
   - SpriteSheet: In sophie.rs, get into credits
@@ -18,7 +32,8 @@
     - Play the "emote" animation from the spitesheet
     - Hitstun (inputs blocked), knockback (along the impact vector and proportional to the damage done), hit immunity
     - When health is 0 you die
-  - Potentital future gameplay stuff:
+  - Potential future gameplay stuff:
     - Health pickups (hot water bottle)
     - Maybe other kinds of powerup
+      - spice bags
     - Full survivor-style gameplay that lets you fight back against the cheese, add more enemies etc
