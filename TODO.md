@@ -1,3 +1,24 @@
 - Replace the hand-coded animation work we copied from Impatient Programmer with https://github.com/merwaaan/bevy_spritesheet_animation
 - Read about the best way to model our overall game state
-- Bevy has scenes, are they applicable to 2D? We want to have some kind of level concepts
+  - Bevy has scenes, are they applicable to 2D? We want to have some kind of level concepts
+  - Gamestate concepts:
+    - https://github.com/bevyengine/bevy/blob/latest/examples/state/
+    - https://github.com/bevyengine/bevy/blob/latest/examples/showcase/game_menu.rs
+    - take note of `.init_state::<GameState>()` look into this api
+
+- Attribution/Credits
+  - SpriteSheet: In sophie.rs, get into credits
+  - Cheese: https://pixerelia.itch.io/vf-cheesery
+
+- Gameplay:
+  - Cheese will spawn in. It will spawn in with X health, which will drain over time. When health hits 0, the cheese despawns
+  - Cheese will move in a chaotic pattern but generally toward Sophie
+  - If it hits Sophie:
+    - Do damage equal to the cheeses remaining health
+    - Play the "emote" animation from the spitesheet
+    - Hitstun (inputs blocked), knockback (along the impact vector and proportional to the damage done), hit immunity
+    - When health is 0 you die
+  - Potentital future gameplay stuff:
+    - Health pickups (hot water bottle)
+    - Maybe other kinds of powerup
+    - Full survivor-style gameplay that lets you fight back against the cheese, add more enemies etc

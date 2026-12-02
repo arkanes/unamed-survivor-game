@@ -22,3 +22,4 @@ bevy = { version = "0.20.1", features = [
     "dynamic_linking",
 ] }
 bevy_ecs_ldtk = "0.16.0"
+rand = "0.10.4"
