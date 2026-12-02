@@ -1736,6 +1736,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "bevy_spritesheet_animation"
+version = "8.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7c0ef97575bebb720fbb4569d1677d67fc5929cc81b0d25cb0e257bcd4fc4db2"
+dependencies = [
+ "bevy",
+]
+
+[[package]]
 name = "bevy_state"
 version = "0.20.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5493,6 +5502,7 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "bevy_ecs_ldtk",
+ "bevy_spritesheet_animation",
  "getrandom",
  "rand",
 ]

@@ -21,98 +21,203 @@
 
 // Authors: JaidynReiman, ElizaWy, Stephen Challener (Redshrike)
 
-use bevy::prelude::*;
+use bevy::{prelude::*, render::extract_resource::ExtractResource, sprite};
+use bevy_spritesheet_animation::prelude::*;
+
+use crate::{GameState, cheese::GotCheesed};
 
 // Atlas constants
-const TILE_SIZE: u32 = 64; // 64x64 tiles
-const WALK_FRAMES: usize = 9; // 9 columns per walking row
-const MOVE_SPEED: f32 = 140.0; // pixels per second
-const ANIM_DT: f32 = 0.1; // seconds per frame (~10 FPS)
+const TILE_SIZE: usize = 64; // 64x64 tiles
+const MOVE_SPEED: f32 = 140.0; // pixels per second FPS)
+const COLS: usize = 13;
+const ROWS: usize = 54;
 
 #[derive(Component)]
 pub struct Player;
 
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 enum Facing {
-    Up,
-    Left,
-    Down,
-    Right,
+    Up = 0,
+    Left = 1,
+    Down = 2,
+    Right = 3,
 }
 
-#[derive(Component, Deref, DerefMut)]
-struct AnimationTimer(Timer);
+#[derive(Resource)]
+struct PlayerAnimations {
+    // TODO different facings
+    run: PlayerAnimation,
+    idle: PlayerAnimation,
+    ouch: PlayerAnimation,
+    die: PlayerAnimation,
+}
 
-#[derive(Component)]
-struct AnimationState {
-    facing: Facing,
-    moving: bool,
-    was_moving: bool,
+#[derive(Resource)]
+struct PlayerAnimation {
+    up: Handle<Animation>,
+    left: Handle<Animation>,
+    down: Handle<Animation>,
+    right: Handle<Animation>,
+}
+
+enum SpriteSheetEntry {
+    Spellcast = 0,
+    Thrust = 1,
+    Walk = 2,
+    Slash,
+    Shoot,
+    Hurt,
+    Climb,
+    Idle = 26,
+    Jump,
+    Run = 38,
+    Watering,
+    CombatIdle,
+}
+
+// spritesheet layout:
+// 13 animations
+// 4 facings for each anim
+// 0 spellcast
+// 1 thrust
+// 2 walk
+// 3 slash
+// 4 shoot
+// 5 hurt
+// 6 climb
+// 7 Idle
+// 8 jump
+// 9 sit
+// 10 emote
+// 11 run
+// watering
+// combat idle
+// 1H slash
+// 1H Backslash
+// 1H halfslash
+
+fn row_for_anim(anim: SpriteSheetEntry, facing: Facing) -> usize {
+    return (anim as usize) + (facing as usize);
 }
 
 pub fn spawn_player(
     mut commands: Commands,
     asset_server: Res<AssetServer>,
+    mut animations: ResMut<Assets<Animation>>,
     mut atlas_layouts: ResMut<Assets<TextureAtlasLayout>>,
 ) {
-    // Load the spritesheet and build a grid layout: 64x64 tiles, 9 columns, 12 rows
     let texture = asset_server.load("sophie-spritesheet.png");
-    let layout = atlas_layouts.add(TextureAtlasLayout::from_grid(
-        UVec2::splat(TILE_SIZE),
-        WALK_FRAMES as u32, // columns used for walking frames
-        12,                 // at least 12 rows available
-        None,
-        None,
-    ));
-    // Start facing down (towards user), idle on first frame of that row
-    let facing = Facing::Down;
-    let start_index = atlas_index_for(facing, 0);
+    let spritesheet = Spritesheet::new(&texture, COLS, ROWS);
+    let idle_down = animations.add(
+        spritesheet
+            .create_animation()
+            .add_cell(0, row_for_anim(SpriteSheetEntry::Idle, Facing::Down))
+            .add_cell(0, row_for_anim(SpriteSheetEntry::Idle, Facing::Down))
+            .add_cell(1, row_for_anim(SpriteSheetEntry::Idle, Facing::Down))
+            .build(),
+    );
+    let animations = PlayerAnimations {
+        run: PlayerAnimation {
+            up: animations.add(
+                spritesheet
+                    .create_animation()
+                    .add_partial_row(row_for_anim(SpriteSheetEntry::Run, Facing::Up), 0..8)
+                    .build(),
+            ),
+            left: animations.add(
+                spritesheet
+                    .create_animation()
+                    .add_partial_row(row_for_anim(SpriteSheetEntry::Run, Facing::Left), 0..8)
+                    .build(),
+            ),
+            down: animations.add(
+                spritesheet
+                    .create_animation()
+                    .add_partial_row(row_for_anim(SpriteSheetEntry::Run, Facing::Down), 0..8)
+                    .build(),
+            ),
+            right: animations.add(
+                spritesheet
+                    .create_animation()
+                    .add_partial_row(row_for_anim(SpriteSheetEntry::Run, Facing::Right), 0..8)
+                    .build(),
+            ),
+        },
+        idle: PlayerAnimation {
+            up: animations.add(
+                spritesheet
+                    .create_animation()
+                    .add_cell(0, row_for_anim(SpriteSheetEntry::Idle, Facing::Up))
+                    .add_cell(0, row_for_anim(SpriteSheetEntry::Idle, Facing::Up))
+                    .add_cell(1, row_for_anim(SpriteSheetEntry::Idle, Facing::Up))
+                    .build(),
+            ),
+            left: animations.add(
+                spritesheet
+                    .create_animation()
+                    .add_cell(0, row_for_anim(SpriteSheetEntry::Idle, Facing::Left))
+                    .add_cell(0, row_for_anim(SpriteSheetEntry::Idle, Facing::Left))
+                    .add_cell(1, row_for_anim(SpriteSheetEntry::Idle, Facing::Left))
+                    .build(),
+            ),
+            down: idle_down.clone(),
+            right: animations.add(
+                spritesheet
+                    .create_animation()
+                    .add_cell(0, row_for_anim(SpriteSheetEntry::Idle, Facing::Right))
+                    .add_cell(0, row_for_anim(SpriteSheetEntry::Idle, Facing::Right))
+                    .add_cell(1, row_for_anim(SpriteSheetEntry::Idle, Facing::Right))
+                    .build(),
+            ),
+        },
+        ouch: PlayerAnimation {
+            up: animations.add(spritesheet.create_animation().add_row(3).build()),
+            left: animations.add(spritesheet.create_animation().add_row(3).build()),
+            down: animations.add(spritesheet.create_animation().add_row(3).build()),
+            right: animations.add(spritesheet.create_animation().add_row(3).build()),
+        },
+        die: PlayerAnimation {
+            up: animations.add(spritesheet.create_animation().add_row(3).build()),
+            left: animations.add(spritesheet.create_animation().add_row(3).build()),
+            down: animations.add(spritesheet.create_animation().add_row(3).build()),
+            right: animations.add(spritesheet.create_animation().add_row(3).build()),
+        },
+    };
+
+    commands.insert_resource(animations);
 
     commands.spawn((
-        Sprite::from_atlas_image(
-            texture,
-            TextureAtlas {
-                layout,
-                index: start_index,
-            },
+        spritesheet
+            .with_size_hint(
+                (TILE_SIZE * COLS).try_into().unwrap(),
+                (TILE_SIZE * ROWS).try_into().unwrap(),
+            )
+            .sprite(&mut atlas_layouts),
+        (
+            Transform::from_translation(Vec3::ZERO).with_scale(Vec3 {
+                x: 3.0,
+                y: 3.0,
+                z: 1.0,
+            }),
+            Player,
         ),
-        Transform::from_translation(Vec3::ZERO),
-        Player,
-        AnimationState {
-            facing,
-            moving: false,
-            was_moving: false,
-        },
-        AnimationTimer(Timer::from_seconds(ANIM_DT, TimerMode::Repeating)),
+        SpritesheetAnimation::new(idle_down),
     ));
 }
 
-// Returns the starting atlas index for the given facing row
-fn row_start_index(facing: Facing) -> usize {
-    row_zero_based(facing) * WALK_FRAMES
-}
-
-fn atlas_index_for(facing: Facing, frame_in_row: usize) -> usize {
-    row_start_index(facing) + frame_in_row.min(WALK_FRAMES - 1)
-}
-
-fn row_zero_based(facing: Facing) -> usize {
-    match facing {
-        Facing::Up => 8,
-        Facing::Left => 9,
-        Facing::Down => 10,
-        Facing::Right => 11,
+fn switch_if(mut ss: Mut<SpritesheetAnimation>, anim: Handle<Animation>) {
+    if ss.animation != anim {
+        ss.switch(anim);
     }
 }
 
 fn move_player(
     input: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
-    mut player: Query<(&mut Transform, &mut AnimationState), With<Player>>,
+    player_animations: Res<PlayerAnimations>,
+    mut player: Single<(&mut Transform, &mut SpritesheetAnimation), With<Player>>,
 ) {
-    let Ok((mut transform, mut anim)) = player.single_mut() else {
-        return;
-    };
+    let (mut transform, mut anim) = player.into_inner();
 
     let mut direction = Vec2::ZERO;
     if input.pressed(KeyCode::ArrowLeft) {
@@ -129,90 +234,45 @@ fn move_player(
     }
 
     if direction != Vec2::ZERO {
+        let run_anim = match direction.x.abs() > direction.y.abs() {
+            true => {
+                if direction.x > 0.0 {
+                    player_animations.run.right.clone()
+                } else {
+                    player_animations.run.left.clone()
+                }
+            }
+            false => {
+                if direction.y > 0.0 {
+                    player_animations.run.up.clone()
+                } else {
+                    player_animations.run.down.clone()
+                }
+            }
+        };
+        switch_if(anim, run_anim.clone());
         let delta = direction.normalize() * MOVE_SPEED * time.delta_secs();
         transform.translation.x += delta.x;
         transform.translation.y += delta.y;
-        anim.moving = true;
-
-        // Update facing based on dominant direction
-        if direction.x.abs() > direction.y.abs() {
-            anim.facing = if direction.x > 0.0 {
-                Facing::Right
-            } else {
-                Facing::Left
-            };
-        } else {
-            anim.facing = if direction.y > 0.0 {
-                Facing::Up
-            } else {
-                Facing::Down
-            };
-        }
     } else {
-        anim.moving = false;
+        switch_if(anim, player_animations.idle.down.clone());
     }
 }
 
-fn animate_player(
-    time: Res<Time>,
-    mut query: Query<(&mut AnimationState, &mut AnimationTimer, &mut Sprite), With<Player>>,
-) {
-    let Ok((mut anim, mut timer, mut sprite)) = query.single_mut() else {
-        return;
-    };
+fn animate_player(time: Res<Time>, mut player: Single<(&mut Sprite), With<Player>>) {}
 
-    let atlas = match sprite.texture_atlas.as_mut() {
-        Some(a) => a,
-        None => return,
-    };
-
-    // Compute the target row and current position in the atlas (column/row within the 9-column row)
-    let target_row = row_zero_based(anim.facing);
-    let mut current_col = atlas.index % WALK_FRAMES;
-    let mut current_row = atlas.index / WALK_FRAMES;
-
-    // If the facing changed (or we weren't on a walking row), snap to the first frame of the target row
-    if current_row != target_row {
-        atlas.index = row_start_index(anim.facing);
-        current_col = 0;
-        current_row = target_row;
-        timer.reset();
-    }
-
-    let just_started = anim.moving && !anim.was_moving;
-    let just_stopped = !anim.moving && anim.was_moving;
-
-    if anim.moving {
-        if just_started {
-            // On tap or movement start, immediately advance one frame for visible feedback
-            let row_start = row_start_index(anim.facing);
-            let next_col = (current_col + 1) % WALK_FRAMES;
-            atlas.index = row_start + next_col;
-            // Restart the timer so the next advance uses a full interval
-            timer.reset();
-        } else {
-            // Continuous movement: advance based on timer cadence
-            timer.tick(time.delta());
-            if timer.just_finished() {
-                let row_start = row_start_index(anim.facing);
-                let next_col = (current_col + 1) % WALK_FRAMES;
-                atlas.index = row_start + next_col;
-            }
-        }
-    } else if just_stopped {
-        // Not moving: keep current frame to avoid snap. Reset timer on transition to idle.
-        timer.reset();
-    }
-
-    // Update previous movement state
-    anim.was_moving = anim.moving;
+fn got_cheesed(_event: On<GotCheesed>) {
+    // TODO we will want to get the colliding cheese so we can apply knockback
 }
-
 pub struct PlayerPlugin;
 
 impl Plugin for PlayerPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, spawn_player)
-            .add_systems(Update, (move_player, animate_player));
+        app.add_systems(OnEnter(GameState::Game), spawn_player)
+            .add_systems(
+                Update,
+                (move_player, animate_player).run_if(in_state(GameState::Game)),
+            )
+            .add_observer(got_cheesed);
     }
 }

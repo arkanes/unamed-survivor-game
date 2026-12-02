@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use crate::sophie::Player;
+use crate::{GameState, sophie::Player};
 use bevy::prelude::*;
 
 #[derive(Component)]
@@ -15,7 +15,7 @@ struct CheeseSpawnTimer(Timer);
 struct CheeseDegradeTimer(Timer);
 
 #[derive(Event)]
-struct GotCheesed;
+pub struct GotCheesed;
 
 fn spawn_cheese(
     mut commands: Commands,
@@ -68,18 +68,14 @@ const MOVE_SPEED: f32 = 70.0; // pixels per second
 fn cheese_process(
     mut commands: Commands,
     time: Res<Time>,
-    images: Res<Assets<Image>>,
+    mut game_state: ResMut<NextState<GameState>>,
     player: Single<(&Transform, &Sprite), With<Player>>,
-    cheese_query: Query<
-        (Entity, &mut Transform, &mut CheeseDegradeTimer, &Sprite),
-        Without<Player>,
-    >,
+    cheese_query: Query<(Entity, &mut Transform, &mut CheeseDegradeTimer), Without<Player>>,
 ) {
     let player_translation = player.0.translation.xy();
-    let player_sprite = player.1;
     let player_bb = Aabb2d::new(player_translation, Vec2 { x: 32., y: 32. });
     // TODO: Is it more ECS-like to have this be 2 different systems, one for the moving and one for the timing
-    for (cheese_entity, mut cheese_transform, mut cheese_timer, cheese_sprite) in cheese_query {
+    for (cheese_entity, mut cheese_transform, mut cheese_timer) in cheese_query {
         cheese_timer.tick(time.delta());
         if cheese_timer.is_finished() {
             commands.entity(cheese_entity).despawn();
@@ -89,7 +85,7 @@ fn cheese_process(
             let delta = to_player.normalize() * MOVE_SPEED * time.delta_secs();
             cheese_transform.translation.x += delta.x;
             cheese_transform.translation.y += delta.y;
-            // anticipate different cheeses having different sprites
+
             let cheese_bb = Aabb2d::new(cheese_transform.translation.xy(), Vec2 { x: 8.0, y: 8.0 });
             if cheese_bb.intersects(&player_bb) {
                 commands.trigger(GotCheesed);
@@ -107,7 +103,10 @@ impl Plugin for CheesePlugin {
             4.,
             TimerMode::Repeating,
         )));
-        app.add_systems(FixedUpdate, (cheese_process, spawn_cheese));
+        app.add_systems(
+            FixedUpdate,
+            (cheese_process, spawn_cheese).run_if(in_state(GameState::Game)),
+        );
         app.add_observer(|_event: On<GotCheesed>| {
             info!("Got cheesed!");
         });

@@ -54,6 +54,6 @@ fn countdown(
     mut timer: ResMut<SplashTimer>,
 ) {
     if timer.tick(time.delta()).is_finished() {
-        game_state.set(GameState::Menu);
+        game_state.set(GameState::Game);
     }
 }

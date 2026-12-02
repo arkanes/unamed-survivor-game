@@ -1,5 +1,6 @@
 use bevy::diagnostic::FrameTimeDiagnosticsPlugin;
 use bevy::prelude::*;
+use bevy_spritesheet_animation::plugin::SpritesheetAnimationPlugin;
 
 mod cheese;
 mod sophie;
@@ -12,9 +13,10 @@ fn setup_camera(mut commands: Commands) {
 #[derive(Clone, Copy, Default, Eq, PartialEq, Debug, Hash, States)]
 enum GameState {
     #[default]
-    Splash,
-    Menu,
-    Game,
+    Splash, // loading screen
+    Game,     // actually playing
+    GameOver, // you died
+    Paused,   // pause / menu / etc
 }
 
 fn main() {
@@ -27,6 +29,7 @@ fn main() {
         .init_state::<GameState>()
         .insert_resource(ClearColor(Color::WHITE))
         .add_plugins(FrameTimeDiagnosticsPlugin::default())
+        .add_plugins(SpritesheetAnimationPlugin)
         .add_plugins((sophie::PlayerPlugin, cheese::CheesePlugin))
         .add_systems(Startup, setup_camera)
         .add_plugins((splash::splash_plugin,))
