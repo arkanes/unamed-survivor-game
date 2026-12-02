@@ -22,10 +22,14 @@ enum GameState {
 fn main() {
     App::new()
         // Note that order matters here
-        .add_plugins(DefaultPlugins.set(AssetPlugin {
-            file_path: "src/assets".into(),
-            ..default()
-        }))
+        .add_plugins(
+            DefaultPlugins
+                .set(AssetPlugin {
+                    file_path: "src/assets".into(),
+                    ..default()
+                })
+                .set(ImagePlugin::default_nearest()),
+        )
         .init_state::<GameState>()
         .insert_resource(ClearColor(Color::WHITE))
         .add_plugins(FrameTimeDiagnosticsPlugin::default())
