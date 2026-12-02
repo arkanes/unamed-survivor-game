@@ -18,9 +18,10 @@
   - https://crates.io/crates/bevy_asset_loader
 - https://github.com/TheBevyFlock/bevy_cli?tab=readme-ov-file See if this is any use, it claims to have some tooling to make building WASM easier
   - https://thebevyflock.github.io/bevy_cli/intro.html
+- `bevy_rand` could be used to set up specific RNG streams with reusable seeds etc
 
 - Attribution/Credits
-  - SpriteSheet: In sophie.rs, get into credits
+  - SpriteSheet: in credits.txt
   - Cheese: https://pixerelia.itch.io/vf-cheesery
 
 - Gameplay:

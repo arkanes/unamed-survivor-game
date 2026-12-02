@@ -1,26 +1,3 @@
-// Accreditation for the sprite sheet be sure to include this
-// body/bodies/female/sit.png
-
-// see details at https://opengameart.org/content/lpc-character-bases
-
-// Licenses: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
-
-// Authors: Benjamin K. Smith (BenCreating), bluecarrot16, TheraHedwig, Evert, MuffinElZangano, Durrani, Pierre Vigier (pvigier), ElizaWy, Matthew Krohn (makrohn), Johannes Sjölund (wulax), Stephen Challener (Redshrike)
-// head/heads/human/male/sit.png
-
-// original head by Redshrike, tweaks by BenCreating, modular version by bluecarrot16
-
-// Licenses: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
-
-// Authors: bluecarrot16, Benjamin K. Smith (BenCreating), Stephen Challener (Redshrike)
-// head/faces/male/neutral/sit.png
-
-// Original by Redshrike, Expressions by ElizaWy, mapped to all frames by JaidynReiman
-
-// Licenses: OGA-BY 3.0
-
-// Authors: JaidynReiman, ElizaWy, Stephen Challener (Redshrike)
-
 use bevy::{prelude::*, render::extract_resource::ExtractResource, sprite};
 use bevy_spritesheet_animation::prelude::*;
 
