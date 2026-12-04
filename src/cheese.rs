@@ -62,7 +62,7 @@ fn cheese_process(
     cheese_query: Query<(Entity, &mut Transform, &mut CheeseDegradeTimer), Without<Player>>,
 ) {
     let player_translation = player.0.translation.xy();
-    let player_bb = Aabb2d::new(player_translation, Vec2 { x: 32., y: 32. });
+    let player_bb = Aabb2d::new(player_translation, Vec2 { x: 8., y: 8. });
     // TODO: Is it more ECS-like to have this be 2 different systems, one for the moving and one for the timing
     for (cheese_entity, mut cheese_transform, mut cheese_timer) in cheese_query {
         cheese_timer.tick(time.delta());
