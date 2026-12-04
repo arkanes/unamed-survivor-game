@@ -176,10 +176,6 @@ pub fn spawn_player(
         Sprite {
             image: texture,
             texture_atlas: Some(atlas),
-            // custom_size: Some(Vec2 {
-            //     x: 64. * 3.,
-            //     y: 64. * 3.,
-            // }),
             image_mode: SpriteImageMode::Scale(SpriteScalingMode::FillCenter),
             ..default()
         },
