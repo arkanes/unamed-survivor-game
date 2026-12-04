@@ -1,12 +1,14 @@
 use bevy::diagnostic::FrameTimeDiagnosticsPlugin;
 use bevy::prelude::*;
 use bevy_embedded_assets::EmbeddedAssetPlugin;
-use bevy_pixcam::{PixelCameraPlugin, PixelViewport, PixelZoom};
+use bevy_pixcam::{PixelViewport, PixelZoom};
 use bevy_spritesheet_animation::plugin::SpritesheetAnimationPlugin;
 
 mod cheese;
+mod hud;
 mod sophie;
 mod splash;
+
 fn setup_camera(mut commands: Commands) {
     commands.spawn((Camera2d, PixelZoom::Fixed(1), PixelViewport));
 }
@@ -19,6 +21,11 @@ enum GameState {
     Game,     // actually playing
     GameOver, // you died
     Paused,   // pause / menu / etc
+}
+
+#[derive(Resource)]
+struct Scoring {
+    times_cheeseed: u32,
 }
 
 fn main() {
@@ -37,13 +44,14 @@ fn main() {
                 })
                 .set(ImagePlugin::default_nearest()),
         )
-        .add_plugins(PixelCameraPlugin)
+        .add_plugins(bevy_pixcam::PixelCameraPlugin)
         .init_state::<GameState>()
         .insert_resource(ClearColor(Color::WHITE))
         .add_plugins(FrameTimeDiagnosticsPlugin::default())
         .add_plugins(SpritesheetAnimationPlugin)
-        .add_plugins((sophie::PlayerPlugin, cheese::CheesePlugin))
+        .add_plugins((sophie::PlayerPlugin, cheese::CheesePlugin, hud::HudPlugin))
         .add_systems(Startup, setup_camera)
         .add_plugins((splash::splash_plugin,))
+        .insert_resource(Scoring { times_cheeseed: 0 })
         .run();
 }

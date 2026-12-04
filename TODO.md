@@ -20,6 +20,12 @@
   - https://thebevyflock.github.io/bevy_cli/intro.html
 - `bevy_rand` could be used to set up specific RNG streams with reusable seeds etc
 
+- Build as WASM and deploy to 25centsapound, or maybe sophie.fail
+- Make it a discord activity
+  - https://docs.discord.com/developers/platform/activities
+- Rich presence?
+  - https://docs.discord.com/developers/platform/rich-presence
+
 - Attribution/Credits
   - SpriteSheet: in credits.txt
   - Cheese: https://pixerelia.itch.io/vf-cheesery

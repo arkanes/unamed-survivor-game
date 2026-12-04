@@ -1,7 +1,7 @@
 use bevy::{prelude::*, render::extract_resource::ExtractResource, sprite};
 use bevy_spritesheet_animation::prelude::*;
 
-use crate::{GameState, cheese::GotCheesed};
+use crate::{GameState, Scoring, cheese::GotCheesed};
 
 // Atlas constants
 const TILE_SIZE: usize = 64; // 64x64 tiles
@@ -240,8 +240,9 @@ fn move_player(
 
 fn animate_player(time: Res<Time>, mut player: Single<(&mut Sprite), With<Player>>) {}
 
-fn got_cheesed(_event: On<GotCheesed>) {
-    // TODO we will want to get the colliding cheese so we can apply knockback
+fn got_cheesed(_event: On<GotCheesed>, mut scores: ResMut<Scoring>) {
+    info!("Got cheesed event");
+    scores.times_cheeseed += 1
 }
 pub struct PlayerPlugin;
 
