@@ -1,3 +1,8 @@
+use avian2d::{
+    PhysicsPlugins,
+    debug_render::PhysicsDebugPlugin,
+    dynamics::{integrator::Gravity, rigid_body, solver::schedule::SolverSystems::Restitution},
+};
 use bevy::diagnostic::FrameTimeDiagnosticsPlugin;
 use bevy::prelude::*;
 use bevy_embedded_assets::EmbeddedAssetPlugin;
@@ -6,6 +11,7 @@ use bevy_spritesheet_animation::plugin::SpritesheetAnimationPlugin;
 
 mod cheese;
 mod hud;
+mod map;
 mod sophie;
 mod splash;
 
@@ -44,12 +50,27 @@ fn main() {
                 })
                 .set(ImagePlugin::default_nearest()),
         )
+        .add_plugins((
+            // Sophie is about 1 meter tall
+            PhysicsPlugins::default().with_length_unit(64.0),
+            // Enables debug rendering
+            PhysicsDebugPlugin,
+        ))
+        .insert_resource(Gravity::ZERO)
+        .insert_resource(rigid_body::DefaultRestitution(
+            rigid_body::Restitution::PERFECTLY_ELASTIC,
+        ))
         .add_plugins(bevy_pixcam::PixelCameraPlugin)
         .init_state::<GameState>()
         .insert_resource(ClearColor(Color::WHITE))
         .add_plugins(FrameTimeDiagnosticsPlugin::default())
         .add_plugins(SpritesheetAnimationPlugin)
-        .add_plugins((sophie::PlayerPlugin, cheese::CheesePlugin, hud::HudPlugin))
+        .add_plugins((
+            sophie::PlayerPlugin,
+            cheese::CheesePlugin,
+            hud::HudPlugin,
+            map::MapPlugin,
+        ))
         .add_systems(Startup, setup_camera)
         .add_plugins((splash::splash_plugin,))
         .insert_resource(Scoring { times_cheeseed: 0 })

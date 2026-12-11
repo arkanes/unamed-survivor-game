@@ -1,3 +1,11 @@
+use avian2d::{
+    collision::collider::{Collider, CollidingEntities},
+    debug_render::DebugRender,
+    dynamics::rigid_body::{
+        Friction, LinearDamping, LinearVelocity, LockedAxes, MaxLinearSpeed, RigidBody,
+        mass_properties::components::Mass,
+    },
+};
 use bevy::{prelude::*, render::extract_resource::ExtractResource, sprite};
 use bevy_spritesheet_animation::prelude::*;
 
@@ -179,8 +187,16 @@ pub fn spawn_player(
             image_mode: SpriteImageMode::Scale(SpriteScalingMode::FillCenter),
             ..default()
         },
-        (Transform::from_translation(Vec3::ZERO), Player),
+        Transform::from_translation(Vec3::ZERO),
+        Player,
         SpritesheetAnimation::new(idle_down),
+        RigidBody::Dynamic,
+        Collider::rectangle(16.0, 32.0),
+        DebugRender::default().with_collider_color(Color::srgb(1.0, 0.0, 0.0)),
+        Mass(1.0),
+        LockedAxes::ROTATION_LOCKED,
+        CollidingEntities::default(),
+        MaxLinearSpeed(MOVE_SPEED * 2.0),
     ));
 }
 
@@ -191,12 +207,21 @@ fn switch_if(mut ss: Mut<SpritesheetAnimation>, anim: Handle<Animation>) {
 }
 
 fn move_player(
+    mut commands: Commands,
     input: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
     player_animations: Res<PlayerAnimations>,
-    mut player: Single<(&mut Transform, &mut SpritesheetAnimation), With<Player>>,
+    mut player: Single<
+        (
+            &mut Transform,
+            &mut SpritesheetAnimation,
+            &mut LinearVelocity,
+            &CollidingEntities,
+        ),
+        With<Player>,
+    >,
 ) {
-    let (mut transform, mut anim) = player.into_inner();
+    let (mut transform, mut anim, mut linear_velocity, cheeses) = player.into_inner();
 
     let mut direction = Vec2::ZERO;
     if input.pressed(KeyCode::ArrowLeft) {
@@ -231,10 +256,15 @@ fn move_player(
         };
         switch_if(anim, run_anim.clone());
         let delta = direction.normalize() * MOVE_SPEED * time.delta_secs();
-        transform.translation.x += delta.x;
-        transform.translation.y += delta.y;
+        linear_velocity.x += delta.x;
+        linear_velocity.y += delta.y;
+        // transform.translation.x += delta.x;
+        // transform.translation.y += delta.y;
     } else {
         switch_if(anim, player_animations.idle.down.clone());
+    }
+    for cheese in cheeses.iter() {
+        commands.entity(*cheese).despawn();
     }
 }
 
