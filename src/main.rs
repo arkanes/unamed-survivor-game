@@ -16,7 +16,26 @@ mod sophie;
 mod splash;
 
 fn setup_camera(mut commands: Commands) {
-    commands.spawn((Camera2d, PixelZoom::Fixed(1), PixelViewport));
+    // commands.spawn((
+    //     Camera2d,
+    //     PixelZoom::FitSize {
+    //         width: 800,
+    //         height: 600,
+    //     },
+    //     PixelViewport,
+    // ));
+    commands.spawn((
+        Camera2d,
+        Projection::Orthographic(OrthographicProjection {
+            scale: 1.0,
+            scaling_mode: bevy::camera::ScalingMode::AutoMax {
+                max_width: 800.0,
+                max_height: 800.0,
+            },
+            ..OrthographicProjection::default_2d()
+        }),
+        Transform::IDENTITY,
+    ));
 }
 
 // Enum that will be used as a global state for the game
@@ -31,7 +50,7 @@ enum GameState {
 
 #[derive(Resource)]
 struct Scoring {
-    times_cheeseed: u32,
+    times_cheesed: u32,
 }
 
 fn main() {
@@ -73,6 +92,6 @@ fn main() {
         ))
         .add_systems(Startup, setup_camera)
         .add_plugins((splash::splash_plugin,))
-        .insert_resource(Scoring { times_cheeseed: 0 })
+        .insert_resource(Scoring { times_cheesed: 0 })
         .run();
 }

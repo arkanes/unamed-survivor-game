@@ -2,23 +2,20 @@
   - Gamestate concepts:
     - https://github.com/bevyengine/bevy/blob/latest/examples/state/
     - https://github.com/bevyengine/bevy/blob/latest/examples/showcase/game_menu.rs
-    - take note of `.init_state::<GameState>()` look into this api
+    - We have basic gamestate now but `bevy_gearbox` (see below) may be a better overall solution
+
 - Think about rewriting some of our setup as scenes using BSN. Even if we leave the existing stuff alone, the menu almost certainly should be in that
-- Need a better / more generic collision system. Pulling in an entire physics library (avian) just for this seems silly
-  - On the other hand, it might be convenient to be able to do certain physics things
-- If we don't pull in avian, we need to have a Collision component that maintains the bounding box, suports debug rendering, etc
-  - Surely someone has done this
-  - bevy_sepax2d is just collisions without the rest of the physics
-    - But its tied to an old bevy version
-    - https://docs.rs/sepax2d/latest/sepax2d/ is the underlying collision detection mechanism. It's old too but collision stuff is hardly new maybe it's fine
 
 - Get the performance / fps / frametiming / etc stuff set up, because I need to see how many cheeses I can render
   - https://bevy-cheatbook.github.io/cookbook/print-framerate.html this is outdated (bevy 0.13)
+  - [bevy_perf_hud](https://github.com/ZoOLForge/bevy_perf_hud) is outdated too, but maybe I can update it myself or use it for reference
+
 - Have the splash screen pre-load assets and `click to continue` instead of the timer
   - https://crates.io/crates/bevy_asset_loader
+
 - https://github.com/TheBevyFlock/bevy_cli?tab=readme-ov-file See if this is any use, it claims to have some tooling to make building WASM easier
   - https://thebevyflock.github.io/bevy_cli/intro.html
-- `bevy_rand` could be used to set up specific RNG streams with reusable seeds etc
+- [`bevy_rand`](https://github.com/Bluefinger/bevy_rand) could be used to set up specific RNG streams with reusable seeds etc
 
 - Build as WASM and deploy to 25centsapound, or maybe sophie.fail
 - Make it a discord activity
@@ -29,6 +26,23 @@
 - Attribution/Credits
   - SpriteSheet: in credits.txt
   - Cheese: https://pixerelia.itch.io/vf-cheesery
+
+- We're pulling in an LDTK map with bevy_ecs_ldtk
+  - Need to lean into this more for some cleanup
+  - Wire up Avian collisions to the appropriate cells
+    - Apparently there's an easy way to just add a collision to every individual cell flagged in the ldtk file, but for performance you'll want to merge runs
+  - bevy_pixmap
+
+- Doing movement by adding linear velocity and default friciton ect, this makes movement extremely floaty and crappy
+  - Look at https://github.com/idanarye/bevy-tnua
+  - If it's not suitable get the physics settings set up for clean movement
+
+# Things that are overkill for current scope, but should be looked into anyway, both because they might be simpler even if they're overpowered, and because they might be enable future funtionality
+
+- https://github.com/DEMIURGE-studio/bevy_gearbox
+
+- https://crates.io/crates/bevy_gauge
+  - Can use it for things like the health / damage mechanics immediately, almost certainly what we want for full survivor-style gameplay
 
 - Gameplay:
   - Cheese will spawn in. It will spawn in with X health, which will drain over time. When health hits 0, the cheese despawns

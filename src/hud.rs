@@ -36,7 +36,7 @@ fn update_counter_text(
     mut counter_text: Single<&mut Text, With<CounterText>>,
 ) {
     info!("Counter updated");
-    counter_text.0 = format!("{}", scores.times_cheeseed);
+    counter_text.0 = format!("{}", scores.times_cheesed);
 }
 
 pub struct HudPlugin;

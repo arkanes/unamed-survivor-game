@@ -187,7 +187,7 @@ pub fn spawn_player(
             image_mode: SpriteImageMode::Scale(SpriteScalingMode::FillCenter),
             ..default()
         },
-        Transform::from_translation(Vec3::ZERO),
+        Transform::from_translation(Vec3::ZERO.with_z(10.0)),
         Player,
         SpritesheetAnimation::new(idle_down),
         RigidBody::Dynamic,
@@ -211,6 +211,7 @@ fn move_player(
     input: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
     player_animations: Res<PlayerAnimations>,
+    mut camera: Single<(&mut Transform), (With<Camera2d>, Without<Player>)>,
     mut player: Single<
         (
             &mut Transform,
@@ -263,6 +264,12 @@ fn move_player(
     } else {
         switch_if(anim, player_animations.idle.down.clone());
     }
+    // Follow Camera
+    // TODO: Should make this a Component instead
+    let mut camera_transform = camera.into_inner();
+    camera_transform.translation.x = transform.translation.x;
+    camera_transform.translation.y = transform.translation.y;
+    //
     for cheese in cheeses.iter() {
         commands.entity(*cheese).despawn();
     }
@@ -272,7 +279,7 @@ fn animate_player(time: Res<Time>, mut player: Single<(&mut Sprite), With<Player
 
 fn got_cheesed(_event: On<GotCheesed>, mut scores: ResMut<Scoring>) {
     info!("Got cheesed event");
-    scores.times_cheeseed += 1
+    scores.times_cheesed += 1
 }
 pub struct PlayerPlugin;
 
