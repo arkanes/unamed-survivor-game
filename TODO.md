@@ -37,6 +37,10 @@
   - If it's not suitable get the physics settings set up for clean movement
   - I'd like it if the character could be "bumped", but otherwise moved fully kinematically. Would need to inspect accumulated physics forces, apply those if present, and move kinematically otherwise. Just setting friction to 0 would prevent bumping, and inifite acceleration would allow instance cancellation of induced movement.
 
+- Player z-index is jank. Spawn location of the map bundle is also jank. Need to use the ldtk integration to spawn the player using the entity config in the map (player spawn location) which should solve both of these
+
+- More sophisticated follow camera - instead of syncing directly to the player, player should move freely within approx 1/2 of the screen area, with that viewport moving as the player moves away from the screen center. Haven't thought out exactly how this will work
+
 # Things that are overkill for current scope, but should be looked into anyway, both because they might be simpler even if they're overpowered, and because they might be enable future funtionality
 
 - https://github.com/DEMIURGE-studio/bevy_gearbox
