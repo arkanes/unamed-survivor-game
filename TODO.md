@@ -34,8 +34,8 @@
   - bevy_pixmap
 
 - Doing movement by adding linear velocity and default friciton ect, this makes movement extremely floaty and crappy
-  - Look at https://github.com/idanarye/bevy-tnua
   - If it's not suitable get the physics settings set up for clean movement
+  - I'd like it if the character could be "bumped", but otherwise moved fully kinematically. Would need to inspect accumulated physics forces, apply those if present, and move kinematically otherwise. Just setting friction to 0 would prevent bumping, and inifite acceleration would allow instance cancellation of induced movement.
 
 # Things that are overkill for current scope, but should be looked into anyway, both because they might be simpler even if they're overpowered, and because they might be enable future funtionality
 
@@ -43,6 +43,8 @@
 
 - https://crates.io/crates/bevy_gauge
   - Can use it for things like the health / damage mechanics immediately, almost certainly what we want for full survivor-style gameplay
+- Look at https://github.com/idanarye/bevy-tnua
+  - tnua is very much overkill and is mostly about real 3d simulated movement. It's probably not useful even for our full gameplay scope
 
 - Gameplay:
   - Cheese will spawn in. It will spawn in with X health, which will drain over time. When health hits 0, the cheese despawns
