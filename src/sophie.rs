@@ -9,11 +9,11 @@ use avian2d::{
 use bevy::{prelude::*, render::extract_resource::ExtractResource, sprite};
 use bevy_spritesheet_animation::prelude::*;
 
-use crate::{GameState, Scoring, cheese::GotCheesed};
+use crate::{GameState, Scoring, cheese::GotCheesed, controller};
 
 // Atlas constants
 const TILE_SIZE: usize = 64; // 64x64 tiles
-const MOVE_SPEED: f32 = 140.0; // pixels per second FPS)
+const MOVE_SPEED: f32 = 280.0; // pixels per second FPS)
 const COLS: usize = 13;
 const ROWS: usize = 54;
 
@@ -187,7 +187,7 @@ pub fn spawn_player(
             image_mode: SpriteImageMode::Scale(SpriteScalingMode::FillCenter),
             ..default()
         },
-        Transform::from_translation(Vec3::ZERO.with_z(10.0)),
+        Transform::from_translation(Vec3::ZERO.with_z(1000.0)),
         Player,
         SpritesheetAnimation::new(idle_down),
         RigidBody::Dynamic,
@@ -196,7 +196,7 @@ pub fn spawn_player(
         Mass(1.0),
         LockedAxes::ROTATION_LOCKED,
         CollidingEntities::default(),
-        MaxLinearSpeed(MOVE_SPEED * 2.0),
+        MaxLinearSpeed(MOVE_SPEED),
     ));
 }
 
@@ -256,9 +256,12 @@ fn move_player(
             }
         };
         switch_if(anim, run_anim.clone());
-        let delta = direction.normalize() * MOVE_SPEED * time.delta_secs();
+        let delta = direction.normalize() * MOVE_SPEED * time.delta_secs() * 4.0;
+        // dynamic
         linear_velocity.x += delta.x;
         linear_velocity.y += delta.y;
+        // kinematic
+
         // transform.translation.x += delta.x;
         // transform.translation.y += delta.y;
     } else {
@@ -271,7 +274,7 @@ fn move_player(
     camera_transform.translation.y = transform.translation.y;
     //
     for cheese in cheeses.iter() {
-        commands.entity(*cheese).despawn();
+        //commands.entity(*cheese).despawn();
     }
 }
 
