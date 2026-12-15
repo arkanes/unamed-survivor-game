@@ -9,7 +9,7 @@ use avian2d::{
 use bevy::{prelude::*, render::extract_resource::ExtractResource, sprite};
 use bevy_spritesheet_animation::prelude::*;
 
-use crate::{GameState, Scoring, cheese::GotCheesed, controller};
+use crate::{GameState, Scoring, cheese::GotCheesed};
 
 // Atlas constants
 const TILE_SIZE: usize = 64; // 64x64 tiles

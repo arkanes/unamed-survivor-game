@@ -28,22 +28,25 @@
   - Cheese: https://pixerelia.itch.io/vf-cheesery
 
 - We're pulling in an LDTK map with bevy_ecs_ldtk
-  - Need to lean into this more for some cleanup
-  - Wire up Avian collisions to the appropriate cells
-    - Apparently there's an easy way to just add a collision to every individual cell flagged in the ldtk file, but for performance you'll want to merge runs
-  - bevy_pixmap
+  - Need to lean into this more for some cleanup - use the entities in the maps to determine where to spawn the player etc
+
+- bevy_pixmap doesn't seem to work real well, there's issues with resizing windows unless we're set to specific sizes (ratio?) and just using the default 2d orthographic projection from the LDTK examples works fine. Take it out unless I find something that makes it look better.
 
 - Doing movement by adding linear velocity and default friciton ect, this makes movement extremely floaty and crappy
   - Movement is still floaty and crappy, but we have wall collision.
   - Problems:
-    - wall collision is elastic so you bounce
     - Movement is still floaty (little less so with the tuning)
     - I believe what we want is the MoveAndSlide stuff in Avian, which will let us decide which collisions we want Avian to handle and which ones we should ignore.
-  - Need to figure out how to filter CollidingEntities (or do cheese collision differently) because right now it despawns walls as you hit them
+- Need to figure out how to filter CollidingEntities (or do cheese collision differently) because right now it despawns walls as you hit them
+
+- Cheese collides with walls, and can spawn in places where it can't reach. Either need to only have it collide with Sophie (Avian has a version of collision channels), or implement pathfinding of some kind (harder)
 
 - Player z-index is jank. Spawn location of the map bundle is also jank. Need to use the ldtk integration to spawn the player using the entity config in the map (player spawn location) which should solve both of these
 
 - More sophisticated follow camera - instead of syncing directly to the player, player should move freely within approx 1/2 of the screen area, with that viewport moving as the player moves away from the screen center. Haven't thought out exactly how this would work.
+
+- Gotta build our own maps:
+  - https://kenney.nl/assets/category:2D
 
 # Things that are overkill for current scope, but should be looked into anyway, both because they might be simpler even if they're overpowered, and because they might be enable future funtionality
 
@@ -65,5 +68,6 @@
   - Potential future gameplay stuff:
     - Health pickups (hot water bottle)
     - Maybe other kinds of powerup
-      - spice bags
+      - spice bags?
     - Full survivor-style gameplay that lets you fight back against the cheese, add more enemies etc
+    - Is it true that nobody has made Tummyache Survivors yet?

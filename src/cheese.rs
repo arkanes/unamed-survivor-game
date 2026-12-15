@@ -5,7 +5,7 @@ use avian2d::{
     collision::collider::Collider,
     debug_render::DebugRender,
     dynamics::rigid_body::{
-        LinearVelocity, LockedAxes, RigidBody, mass_properties::components::Mass,
+        LinearVelocity, LockedAxes, Restitution, RigidBody, mass_properties::components::Mass,
     },
 };
 use bevy::prelude::*;
@@ -32,7 +32,6 @@ fn spawn_cheese(
     mut gizmos: Gizmos,
     player: Single<&Transform, With<Player>>,
 ) {
-    return;
     // Sophie says her favorite cheese is Grana Padano, but this was her second choice
     let texture = asset_server.load("parmigiano_reggiano.png"); // TODO not sure if this is something we can or should load as a resource
 
@@ -52,6 +51,7 @@ fn spawn_cheese(
             CheeseDegradeTimer(Timer::from_seconds(10.0, TimerMode::Once)),
             Cheese { health: 10 },
             RigidBody::Dynamic,
+            Restitution::new(1.0),
             Collider::rectangle(8.0, 8.0),
             DebugRender::default().with_collider_color(Color::srgb(0.0, 1.0, 0.0)),
             Mass(10.0),

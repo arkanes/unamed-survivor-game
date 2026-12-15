@@ -77,7 +77,7 @@ fn main() {
         ))
         .insert_resource(Gravity::ZERO)
         .insert_resource(rigid_body::DefaultRestitution(
-            rigid_body::Restitution::PERFECTLY_ELASTIC,
+            rigid_body::Restitution::PERFECTLY_INELASTIC,
         ))
         .add_plugins(bevy_pixcam::PixelCameraPlugin)
         .init_state::<GameState>()
