@@ -11,7 +11,7 @@ use avian2d::{
 use bevy::prelude::*;
 
 #[derive(Component)]
-struct Cheese {
+pub struct Cheese {
     health: u8,
 }
 

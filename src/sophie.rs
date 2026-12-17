@@ -1,15 +1,20 @@
 use avian2d::{
-    collision::collider::{Collider, CollidingEntities},
+    collision::{
+        collider::{Collider, CollidingEntities},
+        contact_types::Collisions,
+    },
     debug_render::DebugRender,
     dynamics::rigid_body::{
-        Friction, LinearDamping, LinearVelocity, LockedAxes, MaxLinearSpeed, RigidBody,
-        mass_properties::components::Mass,
+        LinearVelocity, LockedAxes, MaxLinearSpeed, RigidBody, mass_properties::components::Mass,
     },
 };
-use bevy::{prelude::*, render::extract_resource::ExtractResource, sprite};
+use bevy::prelude::*;
 use bevy_spritesheet_animation::prelude::*;
 
-use crate::{GameState, Scoring, cheese::GotCheesed};
+use crate::{
+    GameState, Scoring,
+    cheese::{Cheese, GotCheesed},
+};
 
 // Atlas constants
 const TILE_SIZE: usize = 64; // 64x64 tiles
@@ -221,8 +226,10 @@ fn move_player(
         ),
         With<Player>,
     >,
+    all_cheeses: Query<&Cheese>,
+    c: Collisions,
 ) {
-    let (mut transform, mut anim, mut linear_velocity, cheeses) = player.into_inner();
+    let (mut transform, mut anim, mut linear_velocity, collisions) = player.into_inner();
 
     let mut direction = Vec2::ZERO;
     if input.pressed(KeyCode::ArrowLeft) {
@@ -273,8 +280,13 @@ fn move_player(
     camera_transform.translation.x = transform.translation.x;
     camera_transform.translation.y = transform.translation.y;
     //
-    for cheese in cheeses.iter() {
-        //commands.entity(*cheese).despawn();
+
+    // I cannot help but feel there's a better way to do this
+    // maybe there's really not. contains() is alledged to be O(1)?
+    for collider in collisions.iter() {
+        if all_cheeses.contains(*collider) {
+            commands.entity(*collider).despawn();
+        }
     }
 }
 
