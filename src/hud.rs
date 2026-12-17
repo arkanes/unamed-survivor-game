@@ -6,7 +6,6 @@ use bevy::{
 use crate::{
     GameState::{self},
     Scoring,
-    cheese::GotCheesed,
 };
 
 #[derive(Component, Default, Clone)]

@@ -1,8 +1,5 @@
 use avian2d::{
-    collision::{
-        collider::{Collider, CollidingEntities},
-        contact_types::Collisions,
-    },
+    collision::collider::{Collider, CollidingEntities},
     debug_render::DebugRender,
     dynamics::rigid_body::{
         LinearVelocity, LockedAxes, MaxLinearSpeed, RigidBody, mass_properties::components::Mass,
@@ -38,8 +35,8 @@ struct PlayerAnimations {
     // TODO different facings
     run: PlayerAnimation,
     idle: PlayerAnimation,
-    ouch: PlayerAnimation,
-    die: PlayerAnimation,
+    _ouch: PlayerAnimation,
+    _die: PlayerAnimation,
 }
 
 #[derive(Resource)]
@@ -51,18 +48,18 @@ struct PlayerAnimation {
 }
 
 enum SpriteSheetEntry {
-    Spellcast = 0,
-    Thrust = 1,
-    Walk = 2,
-    Slash,
-    Shoot,
-    Hurt,
-    Climb,
+    // Spellcast = 0,
+    // Thrust = 1,
+    // Walk = 2,
+    // Slash,
+    // Shoot,
+    // Hurt,
+    // Climb,
     Idle = 26,
-    Jump,
+    // Jump,
     Run = 38,
-    Watering,
-    CombatIdle,
+    // Watering,
+    // CombatIdle,
 }
 
 // spritesheet layout:
@@ -107,14 +104,6 @@ pub fn spawn_player(
             (TILE_SIZE * ROWS).try_into().unwrap(),
         )
         .atlas(&mut atlas_layouts);
-    let idle_down = animations.add(
-        spritesheet
-            .create_animation()
-            .add_cell(0, row_for_anim(SpriteSheetEntry::Idle, Facing::Down))
-            .add_cell(0, row_for_anim(SpriteSheetEntry::Idle, Facing::Down))
-            .add_cell(1, row_for_anim(SpriteSheetEntry::Idle, Facing::Down))
-            .build(),
-    );
     let animations = PlayerAnimations {
         run: PlayerAnimation {
             up: animations.add(
@@ -159,7 +148,14 @@ pub fn spawn_player(
                     .add_cell(1, row_for_anim(SpriteSheetEntry::Idle, Facing::Left))
                     .build(),
             ),
-            down: idle_down.clone(),
+            down: animations.add(
+                spritesheet
+                    .create_animation()
+                    .add_cell(0, row_for_anim(SpriteSheetEntry::Idle, Facing::Down))
+                    .add_cell(0, row_for_anim(SpriteSheetEntry::Idle, Facing::Down))
+                    .add_cell(1, row_for_anim(SpriteSheetEntry::Idle, Facing::Down))
+                    .build(),
+            ),
             right: animations.add(
                 spritesheet
                     .create_animation()
@@ -169,20 +165,20 @@ pub fn spawn_player(
                     .build(),
             ),
         },
-        ouch: PlayerAnimation {
+        _ouch: PlayerAnimation {
             up: animations.add(spritesheet.create_animation().add_row(3).build()),
             left: animations.add(spritesheet.create_animation().add_row(3).build()),
             down: animations.add(spritesheet.create_animation().add_row(3).build()),
             right: animations.add(spritesheet.create_animation().add_row(3).build()),
         },
-        die: PlayerAnimation {
+        _die: PlayerAnimation {
             up: animations.add(spritesheet.create_animation().add_row(3).build()),
             left: animations.add(spritesheet.create_animation().add_row(3).build()),
             down: animations.add(spritesheet.create_animation().add_row(3).build()),
             right: animations.add(spritesheet.create_animation().add_row(3).build()),
         },
     };
-
+    let idle_down = animations.idle.down.clone(); // grab a copy of idle_down...
     commands.insert_resource(animations);
 
     commands.spawn((
@@ -194,10 +190,9 @@ pub fn spawn_player(
         },
         Transform::from_translation(Vec3::ZERO.with_z(1000.0)),
         Player,
-        SpritesheetAnimation::new(idle_down),
+        SpritesheetAnimation::new(idle_down), //... for seeding the animation
         RigidBody::Dynamic,
         Collider::rectangle(16.0, 32.0),
-        DebugRender::default().with_collider_color(Color::srgb(1.0, 0.0, 0.0)),
         Mass(1.0),
         LockedAxes::ROTATION_LOCKED,
         CollidingEntities::default(),
@@ -216,8 +211,8 @@ fn move_player(
     input: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
     player_animations: Res<PlayerAnimations>,
-    mut camera: Single<(&mut Transform), (With<Camera2d>, Without<Player>)>,
-    mut player: Single<
+    camera: Single<&mut Transform, (With<Camera2d>, Without<Player>)>,
+    player: Single<
         (
             &mut Transform,
             &mut SpritesheetAnimation,
@@ -227,9 +222,8 @@ fn move_player(
         With<Player>,
     >,
     all_cheeses: Query<&Cheese>,
-    c: Collisions,
 ) {
-    let (mut transform, mut anim, mut linear_velocity, collisions) = player.into_inner();
+    let (transform, anim, mut linear_velocity, collisions) = player.into_inner();
 
     let mut direction = Vec2::ZERO;
     if input.pressed(KeyCode::ArrowLeft) {
@@ -285,15 +279,13 @@ fn move_player(
     // maybe there's really not. contains() is alledged to be O(1)?
     for collider in collisions.iter() {
         if all_cheeses.contains(*collider) {
+            commands.trigger(GotCheesed);
             commands.entity(*collider).despawn();
         }
     }
 }
 
-fn animate_player(time: Res<Time>, mut player: Single<(&mut Sprite), With<Player>>) {}
-
 fn got_cheesed(_event: On<GotCheesed>, mut scores: ResMut<Scoring>) {
-    info!("Got cheesed event");
     scores.times_cheesed += 1
 }
 pub struct PlayerPlugin;
@@ -301,10 +293,7 @@ pub struct PlayerPlugin;
 impl Plugin for PlayerPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(OnEnter(GameState::Game), spawn_player)
-            .add_systems(
-                Update,
-                (move_player, animate_player).run_if(in_state(GameState::Game)),
-            )
+            .add_systems(Update, (move_player).run_if(in_state(GameState::Game)))
             .add_observer(got_cheesed);
     }
 }
