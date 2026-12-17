@@ -1516,15 +1516,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "bevy_pixcam"
-version = "0.20.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8f742181ef505200b7408475c8825bae2595f7c6d25a64d7073afe452ac1e954"
-dependencies = [
- "bevy",
-]
-
-[[package]]
 name = "bevy_platform"
 version = "0.20.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6075,7 +6066,6 @@ dependencies = [
  "bevy",
  "bevy_ecs_ldtk",
  "bevy_embedded_assets",
- "bevy_pixcam",
  "bevy_spritesheet_animation",
  "getrandom",
  "rand",

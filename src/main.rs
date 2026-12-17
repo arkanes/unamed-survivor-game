@@ -1,12 +1,11 @@
 use avian2d::{
     PhysicsPlugins,
     debug_render::PhysicsDebugPlugin,
-    dynamics::{integrator::Gravity, rigid_body, solver::schedule::SolverSystems::Restitution},
+    dynamics::{integrator::Gravity, rigid_body},
 };
 use bevy::diagnostic::FrameTimeDiagnosticsPlugin;
 use bevy::prelude::*;
 use bevy_embedded_assets::EmbeddedAssetPlugin;
-use bevy_pixcam::{PixelViewport, PixelZoom};
 use bevy_spritesheet_animation::plugin::SpritesheetAnimationPlugin;
 
 mod cheese;
@@ -16,14 +15,6 @@ mod sophie;
 mod splash;
 
 fn setup_camera(mut commands: Commands) {
-    // commands.spawn((
-    //     Camera2d,
-    //     PixelZoom::FitSize {
-    //         width: 800,
-    //         height: 600,
-    //     },
-    //     PixelViewport,
-    // ));
     commands.spawn((
         Camera2d,
         Projection::Orthographic(OrthographicProjection {
@@ -79,7 +70,6 @@ fn main() {
         .insert_resource(rigid_body::DefaultRestitution(
             rigid_body::Restitution::PERFECTLY_INELASTIC,
         ))
-        .add_plugins(bevy_pixcam::PixelCameraPlugin)
         .init_state::<GameState>()
         .insert_resource(ClearColor(Color::WHITE))
         .add_plugins(FrameTimeDiagnosticsPlugin::default())
