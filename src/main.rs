@@ -6,8 +6,10 @@ use avian2d::{
 use bevy::diagnostic::FrameTimeDiagnosticsPlugin;
 use bevy::prelude::*;
 use bevy_embedded_assets::EmbeddedAssetPlugin;
+use bevy_kira_audio::AudioPlugin;
 use bevy_spritesheet_animation::plugin::SpritesheetAnimationPlugin;
 
+mod audio;
 mod cheese;
 mod hud;
 mod map;
@@ -60,6 +62,7 @@ fn main() {
                 })
                 .set(ImagePlugin::default_nearest()),
         )
+        .add_plugins(AudioPlugin)
         .add_plugins((
             // Sophie is about 1 meter tall
             PhysicsPlugins::default().with_length_unit(64.0),
@@ -80,6 +83,7 @@ fn main() {
             cheese::CheesePlugin,
             hud::HudPlugin,
             map::MapPlugin,
+            audio::AudioPlugin,
         ))
         .add_systems(Startup, setup_camera)
         .add_plugins((splash::splash_plugin,))

@@ -26,6 +26,9 @@
 - Attribution/Credits
   - SpriteSheet: in credits.txt
   - Cheese: https://pixerelia.itch.io/vf-cheesery
+  - Audio:
+    - Dark Fantasy Studio see [license](file://lilnasx.local/Public/UE/Sounds/Dark%20Fantasy%20Studio-%20PIXEL%20Faster%20stronger%20harder/Premium%20license/PREMIUM%20LICENCE%20LASER%20GUN.pdf) for details on how to attribute
+    - soundsbits need to check on exactly how to attribute \\lilnasx.local\Public\UE\Sounds\A Sound Effect SFX sampler 2016\SoundBits_Screams & Shouts_1_and_2
 
 - We're pulling in an LDTK map with bevy_ecs_ldtk
   - Need to lean into this more for some cleanup - use the entities in the maps to determine where to spawn the player etc

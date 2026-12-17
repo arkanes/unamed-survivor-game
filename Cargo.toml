@@ -20,18 +20,17 @@ edition = "2024"
 [dependencies]
 # TODO there's a way to only have the debug feature in debug check on it
 # dynamic_linking also should be dev-only
-bevy = { version = "=0.20.1", features = ["2d", "ui", "bevy_feathers"] }
+bevy = { version = "=0.20.1", default-features = false, features = [
+    "2d",
+    "ui",
+    "bevy_feathers",
+] }
 bevy_ecs_ldtk = { version = "0.16.0", features = ["atlas", "external_levels"] }
 rand = "0.10"
 getrandom = { version = "0.4", features = ["wasm_js"] }
 bevy_spritesheet_animation = { version = "8.0.1", default-features = false }
 bevy_embedded_assets = "0.17.0"
 avian2d = { version = "0.8.0", features = ["bevy_diagnostic"] }
+bevy_kira_audio = { version = "0.27.1", features = ["settings_loader", "wav"] }
 
 [dev-dependencies]
-bevy = { version = "0.20.1", features = [
-    "2d",
-    "ui",
-    "dynamic_linking",
-    "debug",
-] }
