@@ -1,3 +1,4 @@
+use avian2d::debug_render::PhysicsGizmos;
 use bevy::{
     feathers::{FeathersPlugins, dark_theme::create_dark_theme, theme::UiTheme},
     prelude::*,
@@ -6,6 +7,7 @@ use bevy::{
 use crate::{
     GameState::{self},
     Scoring,
+    cheese::CheeseSpawnGizmos,
 };
 
 #[derive(Component, Default, Clone)]
@@ -37,6 +39,19 @@ fn update_counter_text(
     counter_text.0 = format!("{}", scores.times_cheesed);
 }
 
+fn handle_hotkeys(mut config_store: ResMut<GizmoConfigStore>, keyboard: Res<ButtonInput<KeyCode>>) {
+    if keyboard.just_pressed(KeyCode::Digit1) {
+        // toggle avian2d debug rendering
+        let cs = config_store.config_mut::<PhysicsGizmos>();
+        cs.0.enabled = !cs.0.enabled;
+    }
+    if keyboard.just_pressed(KeyCode::Digit2) {
+        // Cheese spawning debug rendering
+        let cs = config_store.config_mut::<CheeseSpawnGizmos>();
+        cs.0.enabled = !cs.0.enabled;
+    }
+}
+
 pub struct HudPlugin;
 
 impl Plugin for HudPlugin {
@@ -49,6 +64,7 @@ impl Plugin for HudPlugin {
                 update_counter_text
                     .run_if(in_state(GameState::Game))
                     .run_if(resource_changed::<Scoring>),
-            );
+            )
+            .add_systems(Update, handle_hotkeys);
     }
 }

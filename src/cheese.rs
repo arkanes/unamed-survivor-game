@@ -23,12 +23,15 @@ struct CheeseDegradeTimer(Timer);
 #[derive(Event)]
 pub struct GotCheesed;
 
+#[derive(Default, Reflect, GizmoConfigGroup)]
+pub struct CheeseSpawnGizmos;
+
 fn spawn_cheese(
     mut commands: Commands,
     time: Res<Time>,
     mut spawn_timer: ResMut<CheeseSpawnTimer>,
     asset_server: Res<AssetServer>,
-    mut gizmos: Gizmos,
+    mut gizmos: Gizmos<CheeseSpawnGizmos>,
     player: Single<&Transform, With<Player>>,
 ) {
     // Sophie says her favorite cheese is Grana Padano, but this was her second choice
@@ -101,10 +104,17 @@ impl Plugin for CheesePlugin {
         app.insert_resource(CheeseSpawnTimer(Timer::from_seconds(
             0.3,
             TimerMode::Repeating,
-        )));
-        app.add_systems(
+        )))
+        .add_systems(
             FixedUpdate,
             (cheese_process, spawn_cheese).run_if(in_state(GameState::Game)),
+        )
+        .insert_gizmo_config(
+            CheeseSpawnGizmos::default(),
+            GizmoConfig {
+                enabled: false,
+                ..Default::default()
+            },
         );
     }
 }

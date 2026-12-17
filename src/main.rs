@@ -69,7 +69,13 @@ fn main() {
             // Enables debug rendering
             PhysicsDebugPlugin,
         ))
-        .insert_gizmo_config(PhysicsGizmos::default(), GizmoConfig::default())
+        .insert_gizmo_config(
+            PhysicsGizmos::default(),
+            GizmoConfig {
+                enabled: false,
+                ..Default::default()
+            },
+        )
         .insert_resource(Gravity::ZERO)
         .insert_resource(rigid_body::DefaultRestitution(
             rigid_body::Restitution::PERFECTLY_INELASTIC,

@@ -1,6 +1,5 @@
 use avian2d::{
     collision::collider::{Collider, CollidingEntities},
-    debug_render::DebugRender,
     dynamics::rigid_body::{
         LinearVelocity, LockedAxes, MaxLinearSpeed, RigidBody, mass_properties::components::Mass,
     },
