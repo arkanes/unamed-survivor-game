@@ -3,7 +3,6 @@ use std::time::Duration;
 use crate::{GameState, sophie::Player};
 use avian2d::{
     collision::collider::Collider,
-    debug_render::DebugRender,
     dynamics::rigid_body::{
         LinearVelocity, LockedAxes, Restitution, RigidBody, mass_properties::components::Mass,
     },
