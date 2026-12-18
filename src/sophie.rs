@@ -31,7 +31,6 @@ enum Facing {
 
 #[derive(Resource)]
 struct PlayerAnimations {
-    // TODO different facings
     run: PlayerAnimation,
     idle: PlayerAnimation,
     _ouch: PlayerAnimation,
