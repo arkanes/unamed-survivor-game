@@ -40,7 +40,6 @@
   - Problems:
     - Movement is still floaty (little less so with the tuning)
     - I believe what we want is the MoveAndSlide stuff in Avian, which will let us decide which collisions we want Avian to handle and which ones we should ignore.
-- Need to figure out how to filter CollidingEntities (or do cheese collision differently) because right now it despawns walls as you hit them
 
 - Cheese collides with walls, and can spawn in places where it can't reach. Either need to only have it collide with Sophie (Avian has a version of collision channels), or implement pathfinding of some kind (harder)
 

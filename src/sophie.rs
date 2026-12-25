@@ -224,16 +224,16 @@ fn move_player(
     let (transform, anim, mut linear_velocity, collisions) = player.into_inner();
 
     let mut direction = Vec2::ZERO;
-    if input.pressed(KeyCode::ArrowLeft) {
+    if input.pressed(KeyCode::KeyA) {
         direction.x -= 1.0;
     }
-    if input.pressed(KeyCode::ArrowRight) {
+    if input.pressed(KeyCode::KeyD) {
         direction.x += 1.0;
     }
-    if input.pressed(KeyCode::ArrowUp) {
+    if input.pressed(KeyCode::KeyW) {
         direction.y += 1.0;
     }
-    if input.pressed(KeyCode::ArrowDown) {
+    if input.pressed(KeyCode::KeyS) {
         direction.y -= 1.0;
     }
 
